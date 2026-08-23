@@ -3,6 +3,7 @@ export interface DisputePayload {
   orderId: string;
   filedAt: string;
   reasonCode: "item_not_delivered";
+  reportedTrackingId?: string;
 }
 
 export interface Evidence {
@@ -16,6 +17,7 @@ export interface Evidence {
 export interface OrderRecord {
   orderId: string;
   trackingId: string;
+  amount: number;
 }
 
 export type GateFailureReason = string;
@@ -25,6 +27,17 @@ export interface GateResult {
   reasons: GateFailureReason[];
 }
 
+export type EscalationTrigger = "gate_rule" | "stopping_rule";
+
+export interface EscalationRecord {
+  disputeId: string;
+  orderId: string;
+  triggeredBy: EscalationTrigger;
+  reasons: string[];
+  explanation: string;
+  status: "pending_review";
+}
+
 export type RoutingDecision =
-  | { action: "submit"; gateResult: GateResult }
-  | { action: "exception_queue"; gateResult: GateResult };
+  | { action: "submit"; gateResult: GateResult; stoppingReasons: string[] }
+  | { action: "exception_queue"; gateResult: GateResult; stoppingReasons: string[] };

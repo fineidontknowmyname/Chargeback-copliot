@@ -2,16 +2,22 @@ import { Evidence } from "../types";
 import { callGemini } from "./gemini";
 import { narrativeTraceableToFields } from "./claim-check";
 
-export async function generateDefenseNarrative(clearedFields: Evidence): Promise<string> {
-  const narrative = await callGemini(buildNarrativePrompt(clearedFields));
+export interface NarrativeResult {
+  narrative: string;
+  traceableToFields: boolean;
+}
 
-  if (!narrativeTraceableToFields(narrative, clearedFields)) {
+export async function generateDefenseNarrative(clearedFields: Evidence): Promise<NarrativeResult> {
+  const narrative = await callGemini(buildNarrativePrompt(clearedFields));
+  const traceableToFields = narrativeTraceableToFields(narrative, clearedFields);
+
+  if (!traceableToFields) {
     console.warn(
       `[ai-claim-check] narrative may reference facts outside gate-cleared fields: "${narrative}"`
     );
   }
 
-  return narrative;
+  return { narrative, traceableToFields };
 }
 
 function buildNarrativePrompt(fields: Evidence): string {

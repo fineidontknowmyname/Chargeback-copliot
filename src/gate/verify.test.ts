@@ -12,6 +12,7 @@ const dispute: DisputePayload = {
 const order: OrderRecord = {
   orderId: "order_x_001",
   trackingId: "TRACK_X_001",
+  amount: 2199,
 };
 
 const cleanEvidence: Evidence = {
