@@ -7,10 +7,10 @@
     "proofOfDeliveryUrl": "https://example.invalid/pod/stub.pdf"
   },
   {
-    "orderId": "order_priya_001",
-    "trackingId": "TRACK_PRIYA_001",
+    "orderId": "order_x_001",
+    "trackingId": "TRACK_X_001",
     "deliveryTs": "2026-08-15T09:00:00.000Z",
     "carrier": "bluedart",
-    "proofOfDeliveryUrl": "https://example.invalid/pod/priya.pdf"
+    "proofOfDeliveryUrl": "https://example.invalid/pod/x.pdf"
   }
 ]

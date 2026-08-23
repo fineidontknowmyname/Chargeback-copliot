@@ -30,18 +30,18 @@ describe("synthetic evidence store", () => {
     );
     expect(cleanResult.pass).toBe(true);
 
-    const priyaDispute: DisputePayload = {
-      disputeId: "dp_test_priya",
-      orderId: "order_priya_001",
+    const xDispute: DisputePayload = {
+      disputeId: "dp_test_x",
+      orderId: "order_x_001",
       filedAt: "2026-08-10T10:00:00.000Z",
       reasonCode: "item_not_delivered",
     };
-    const priyaResult = verifyGate(
-      priyaDispute,
-      findDeliveryEvidence("order_priya_001"),
-      findOrderRecord("order_priya_001")
+    const xResult = verifyGate(
+      xDispute,
+      findDeliveryEvidence("order_x_001"),
+      findOrderRecord("order_x_001")
     );
-    expect(priyaResult.pass).toBe(false);
-    expect(priyaResult.reasons).toContain("delivery postdates dispute");
+    expect(xResult.pass).toBe(false);
+    expect(xResult.reasons.some((r) => r.startsWith("delivery postdates dispute"))).toBe(true);
   });
 });

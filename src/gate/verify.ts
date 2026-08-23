@@ -15,11 +15,15 @@ export function verifyGate(
   const reasons: string[] = [];
 
   if (new Date(evidence.deliveryTs).getTime() > new Date(dispute.filedAt).getTime()) {
-    reasons.push("delivery postdates dispute");
+    reasons.push(
+      `delivery postdates dispute: delivered ${evidence.deliveryTs}, dispute filed ${dispute.filedAt}`
+    );
   }
 
   if (evidence.trackingId !== order.trackingId) {
-    reasons.push("tracking ID mismatch");
+    reasons.push(
+      `tracking ID mismatch: evidence has ${evidence.trackingId}, order has ${order.trackingId}`
+    );
   }
 
   for (const field of REQUIRED_FIELDS) {

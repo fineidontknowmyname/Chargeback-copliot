@@ -25,7 +25,7 @@ export async function runPipeline(): Promise<RoutingDecision> {
     await contestWithEvidence(dispute.disputeId, narrative);
     console.log(`[route] dispute=${dispute.disputeId} action=submit narrative="${narrative}"`);
   } else {
-    const explanation = explainGateFailure(decision.gateResult.reasons);
+    const explanation = await explainGateFailure(decision.gateResult.reasons);
     await logToExceptionQueue(dispute.disputeId, explanation);
     console.log(`[route] dispute=${dispute.disputeId} action=exception_queue explanation="${explanation}"`);
   }

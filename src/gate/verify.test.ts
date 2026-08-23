@@ -3,23 +3,23 @@ import { verifyGate } from "./verify";
 import { DisputePayload, Evidence, OrderRecord } from "../types";
 
 const dispute: DisputePayload = {
-  disputeId: "dp_priya_001",
-  orderId: "order_priya_001",
+  disputeId: "dp_x_001",
+  orderId: "order_x_001",
   filedAt: "2026-08-10T10:00:00.000Z",
   reasonCode: "item_not_delivered",
 };
 
 const order: OrderRecord = {
-  orderId: "order_priya_001",
-  trackingId: "TRACK_PRIYA_001",
+  orderId: "order_x_001",
+  trackingId: "TRACK_X_001",
 };
 
 const cleanEvidence: Evidence = {
-  orderId: "order_priya_001",
-  trackingId: "TRACK_PRIYA_001",
+  orderId: "order_x_001",
+  trackingId: "TRACK_X_001",
   deliveryTs: "2026-08-05T09:00:00.000Z",
   carrier: "bluedart",
-  proofOfDeliveryUrl: "https://example.invalid/pod/priya.pdf",
+  proofOfDeliveryUrl: "https://example.invalid/pod/x.pdf",
 };
 
 describe("verifyGate", () => {
@@ -29,14 +29,16 @@ describe("verifyGate", () => {
     expect(result.reasons).toEqual([]);
   });
 
-  it("fails Priya's fixture when delivery postdates the dispute", () => {
-    const priyaEvidence: Evidence = {
+  it("fails X's fixture when delivery postdates the dispute", () => {
+    const xEvidence: Evidence = {
       ...cleanEvidence,
       deliveryTs: "2026-08-15T09:00:00.000Z",
     };
-    const result = verifyGate(dispute, priyaEvidence, order);
+    const result = verifyGate(dispute, xEvidence, order);
     expect(result.pass).toBe(false);
-    expect(result.reasons).toContain("delivery postdates dispute");
+    expect(result.reasons).toContain(
+      `delivery postdates dispute: delivered ${xEvidence.deliveryTs}, dispute filed ${dispute.filedAt}`
+    );
   });
 
   it("fails when the evidence tracking ID doesn't match the order's", () => {
@@ -46,12 +48,14 @@ describe("verifyGate", () => {
     };
     const result = verifyGate(dispute, mismatchedEvidence, order);
     expect(result.pass).toBe(false);
-    expect(result.reasons).toContain("tracking ID mismatch");
+    expect(result.reasons).toContain(
+      `tracking ID mismatch: evidence has ${mismatchedEvidence.trackingId}, order has ${order.trackingId}`
+    );
   });
 
   it("does not false-positive a tracking mismatch on clean evidence", () => {
     const result = verifyGate(dispute, cleanEvidence, order);
-    expect(result.reasons).not.toContain("tracking ID mismatch");
+    expect(result.reasons.some((r) => r.startsWith("tracking ID mismatch"))).toBe(false);
   });
 
   it("fails when a required field is missing", () => {
