@@ -1,8 +1,5 @@
 import { DisputePayload, Evidence } from "../types";
 
-// STUB: slice 3 — replace with a real lookup against the synthetic order/delivery DB.
-// Hardcoded fake evidence for slice 1; deliberately unrelated to gate rule content
-// since the gate itself is still stubbed to always pass this slice.
 export function assembleEvidence(dispute: DisputePayload): Evidence {
   return {
     orderId: dispute.orderId,

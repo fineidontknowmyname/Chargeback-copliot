@@ -7,9 +7,6 @@ import { explainGateFailure } from "./ai/explain";
 import { contestWithEvidence, logToExceptionQueue } from "./razorpay/client";
 import { RoutingDecision } from "./types";
 
-// Runs one dispute through webhook -> evidence -> gate -> routing decision.
-// The AI/Razorpay steps after routing are stubbed this slice but wired at the
-// correct boundary: AI only ever receives gate-cleared fields, gate stays pure.
 export async function runPipeline(): Promise<RoutingDecision> {
   const dispute = receiveDisputeWebhook();
   const evidence = assembleEvidence(dispute);

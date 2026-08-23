@@ -1,14 +1,14 @@
 export interface DisputePayload {
   disputeId: string;
   orderId: string;
-  filedAt: string; // ISO timestamp
+  filedAt: string;
   reasonCode: "item_not_delivered";
 }
 
 export interface Evidence {
   orderId: string;
   trackingId: string;
-  deliveryTs: string; // ISO timestamp
+  deliveryTs: string;
   carrier: string;
   proofOfDeliveryUrl: string;
 }
