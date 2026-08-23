@@ -1,12 +1,25 @@
 const GEMINI_MODEL = "gemini-2.5-flash";
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const MAX_RETRY_WAIT_MS = 20000;
 
-export async function callGemini(prompt: string): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not set");
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function parseRetryDelayMs(errorBody: string): number | null {
+  try {
+    const parsed = JSON.parse(errorBody);
+    const retryInfo = parsed?.error?.details?.find(
+      (d: any) => d["@type"] === "type.googleapis.com/google.rpc.RetryInfo"
+    );
+    const match = /^(\d+(?:\.\d+)?)s$/.exec(retryInfo?.retryDelay ?? "");
+    return match ? Math.ceil(parseFloat(match[1]) * 1000) : null;
+  } catch {
+    return null;
   }
+}
 
+async function callGeminiOnce(apiKey: string, prompt: string): Promise<{ ok: true; text: string } | { ok: false; status: number; body: string }> {
   const response = await fetch(GEMINI_ENDPOINT, {
     method: "POST",
     headers: {
@@ -19,8 +32,7 @@ export async function callGemini(prompt: string): Promise<string> {
   });
 
   if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Gemini API error ${response.status}: ${body}`);
+    return { ok: false, status: response.status, body: await response.text() };
   }
 
   const data = (await response.json()) as any;
@@ -29,5 +41,31 @@ export async function callGemini(prompt: string): Promise<string> {
     throw new Error(`Gemini API returned no text: ${JSON.stringify(data)}`);
   }
 
-  return text.trim();
+  return { ok: true, text: text.trim() };
+}
+
+export async function callGemini(prompt: string): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not set");
+  }
+
+  const first = await callGeminiOnce(apiKey, prompt);
+  if (first.ok) {
+    return first.text;
+  }
+
+  const retryDelayMs = first.status === 429 ? parseRetryDelayMs(first.body) : null;
+  if (retryDelayMs === null || retryDelayMs > MAX_RETRY_WAIT_MS) {
+    throw new Error(`Gemini API error ${first.status}: ${first.body}`);
+  }
+
+  console.warn(`[gemini] rate limited, retrying once after ${retryDelayMs}ms`);
+  await sleep(retryDelayMs);
+
+  const second = await callGeminiOnce(apiKey, prompt);
+  if (second.ok) {
+    return second.text;
+  }
+  throw new Error(`Gemini API error ${second.status}: ${second.body}`);
 }

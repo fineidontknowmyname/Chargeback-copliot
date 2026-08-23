@@ -7,7 +7,7 @@ import { DisputePayload } from "./types";
 
 const BATCH_PATH = path.join(__dirname, "../data/dispute_batch.json");
 
-interface BatchMetrics {
+export interface BatchMetrics {
   casesInBatch: number;
   casesProcessed: number;
   passCount: number;
@@ -20,7 +20,7 @@ interface BatchMetrics {
   errors: { disputeId: string; message: string }[];
 }
 
-async function runBatch(): Promise<BatchMetrics> {
+export async function runBatch(): Promise<BatchMetrics> {
   const disputes: DisputePayload[] = JSON.parse(fs.readFileSync(BATCH_PATH, "utf-8"));
 
   const metrics: BatchMetrics = {
@@ -68,30 +68,34 @@ async function runBatch(): Promise<BatchMetrics> {
   return metrics;
 }
 
-runBatch()
-  .then((metrics) => {
-    console.log("\n[batch-summary]");
-    console.log(`cases in batch:          ${metrics.casesInBatch}`);
-    console.log(`cases processed:         ${metrics.casesProcessed}`);
-    console.log(
-      `pass rate:               ${(metrics.passRate * 100).toFixed(1)}% (${metrics.passCount}/${metrics.casesProcessed})`
-    );
-    console.log(`amount auto-cleared:     ₹${metrics.amountAutoCleared}`);
-    console.log(
-      `escalations:             ${metrics.escalationCount} (gate rule: ${metrics.gateRuleEscalations}, stopping rule: ${metrics.stoppingRuleEscalations})`
-    );
-    console.log(`escalation reasons:`);
-    for (const reason of metrics.escalationReasons) {
-      console.log(`  - ${reason}`);
+export function printBatchSummary(metrics: BatchMetrics): void {
+  console.log("\n[batch-summary]");
+  console.log(`cases in batch:          ${metrics.casesInBatch}`);
+  console.log(`cases processed:         ${metrics.casesProcessed}`);
+  console.log(
+    `pass rate:               ${(metrics.passRate * 100).toFixed(1)}% (${metrics.passCount}/${metrics.casesProcessed})`
+  );
+  console.log(`amount auto-cleared:     ₹${metrics.amountAutoCleared}`);
+  console.log(
+    `escalations:             ${metrics.escalationCount} (gate rule: ${metrics.gateRuleEscalations}, stopping rule: ${metrics.stoppingRuleEscalations})`
+  );
+  console.log(`escalation reasons:`);
+  for (const reason of metrics.escalationReasons) {
+    console.log(`  - ${reason}`);
+  }
+  if (metrics.errors.length > 0) {
+    console.log(`errors (excluded from the metrics above): ${metrics.errors.length}`);
+    for (const error of metrics.errors) {
+      console.log(`  - ${error.disputeId}: ${error.message}`);
     }
-    if (metrics.errors.length > 0) {
-      console.log(`errors (excluded from the metrics above): ${metrics.errors.length}`);
-      for (const error of metrics.errors) {
-        console.log(`  - ${error.disputeId}: ${error.message}`);
-      }
-    }
-  })
-  .catch((err) => {
-    console.error("[batch] crashed:", err);
-    process.exit(1);
-  });
+  }
+}
+
+if (require.main === module) {
+  runBatch()
+    .then(printBatchSummary)
+    .catch((err) => {
+      console.error("[batch] crashed:", err);
+      process.exit(1);
+    });
+}
