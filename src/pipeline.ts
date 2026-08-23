@@ -22,8 +22,11 @@ export async function runPipeline(): Promise<RoutingDecision> {
 
   if (decision.action === "submit") {
     const narrative = await generateDefenseNarrative(evidence);
-    await contestWithEvidence(dispute.disputeId, narrative);
-    console.log(`[route] dispute=${dispute.disputeId} action=submit narrative="${narrative}"`);
+    const razorpayResult = await contestWithEvidence(dispute.disputeId, narrative);
+    console.log(
+      `[route] dispute=${dispute.disputeId} action=submit narrative="${narrative}" ` +
+        `razorpay_status=${razorpayResult.status} razorpay_body=${JSON.stringify(razorpayResult.body)}`
+    );
   } else {
     const explanation = await explainGateFailure(decision.gateResult.reasons);
     await logToExceptionQueue(dispute.disputeId, explanation);
