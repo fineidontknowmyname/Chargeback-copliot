@@ -2,7 +2,6 @@ import "dotenv/config";
 import * as fs from "fs";
 import * as path from "path";
 import { processDispute } from "./pipeline";
-import { fetchOrderRecord } from "./evidence/assemble";
 import { DisputePayload } from "./types";
 
 const BATCH_PATH = path.join(__dirname, "../data/dispute_batch.json");
@@ -36,14 +35,15 @@ export async function runBatch(): Promise<BatchMetrics> {
     errors: [],
   };
 
-  for (const dispute of disputes) {
+  for (const [index, dispute] of disputes.entries()) {
+    console.log(`[batch] processing ${index + 1}/${disputes.length}: dispute=${dispute.disputeId}`);
     try {
       const result = await processDispute(dispute);
       metrics.casesProcessed += 1;
 
       if (result.decision.action === "submit") {
         metrics.passCount += 1;
-        metrics.amountAutoCleared += fetchOrderRecord(dispute.orderId).amount;
+        metrics.amountAutoCleared += result.order.amount;
       } else {
         metrics.escalationCount += 1;
         if (result.escalation?.triggeredBy === "stopping_rule") {

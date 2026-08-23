@@ -26,6 +26,6 @@ export function evaluatePreStoppingReasons(
   );
 }
 
-export function stopReasonForClaimCheckFailure(narrative: string): string {
-  return `AI narrative failed claim-vs-fields check, not submitted: "${narrative}"`;
+export function stopReasonForClaimCheckFailure(): string {
+  return "AI narrative failed claim-vs-fields check, not submitted";
 }

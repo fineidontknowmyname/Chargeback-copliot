@@ -28,6 +28,10 @@ async function callGeminiOnce(apiKey: string, prompt: string): Promise<{ ok: tru
     },
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 200,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
     }),
   });
 
@@ -47,13 +51,18 @@ async function callGeminiOnce(apiKey: string, prompt: string): Promise<{ ok: tru
 export async function callGemini(prompt: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
+    console.error("[gemini] GEMINI_API_KEY is not set");
     throw new Error("GEMINI_API_KEY is not set");
   }
 
+  console.log(`[gemini] request: model=${GEMINI_MODEL} promptChars=${prompt.length}`);
+
   const first = await callGeminiOnce(apiKey, prompt);
   if (first.ok) {
+    console.log(`[gemini] response: responseChars=${first.text.length}`);
     return first.text;
   }
+  console.error(`[gemini] request failed: status=${first.status}`);
 
   const retryDelayMs = first.status === 429 ? parseRetryDelayMs(first.body) : null;
   if (retryDelayMs === null || retryDelayMs > MAX_RETRY_WAIT_MS) {
@@ -65,7 +74,9 @@ export async function callGemini(prompt: string): Promise<string> {
 
   const second = await callGeminiOnce(apiKey, prompt);
   if (second.ok) {
+    console.log(`[gemini] retry response: responseChars=${second.text.length}`);
     return second.text;
   }
+  console.error(`[gemini] retry failed: status=${second.status}`);
   throw new Error(`Gemini API error ${second.status}: ${second.body}`);
 }

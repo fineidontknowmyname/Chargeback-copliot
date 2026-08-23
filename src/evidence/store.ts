@@ -16,15 +16,19 @@ function loadDeliveryEvidence(): Evidence[] {
 export function findOrderRecord(orderId: string): OrderRecord {
   const record = loadOrders().find((o) => o.orderId === orderId);
   if (!record) {
+    console.error(`[evidence-store] no order record found for orderId=${orderId}`);
     throw new Error(`no order record found for orderId=${orderId}`);
   }
+  console.log(`[evidence-store] order found: orderId=${orderId} trackingId=${record.trackingId} amount=${record.amount}`);
   return record;
 }
 
 export function findDeliveryEvidence(orderId: string): Evidence {
   const record = loadDeliveryEvidence().find((e) => e.orderId === orderId);
   if (!record) {
+    console.error(`[evidence-store] no delivery evidence found for orderId=${orderId}`);
     throw new Error(`no delivery evidence found for orderId=${orderId}`);
   }
+  console.log(`[evidence-store] evidence found: orderId=${orderId} trackingId=${record.trackingId}`);
   return record;
 }
