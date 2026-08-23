@@ -21,7 +21,7 @@ export async function runPipeline(): Promise<RoutingDecision> {
   );
 
   if (decision.action === "submit") {
-    const narrative = generateDefenseNarrative(evidence);
+    const narrative = await generateDefenseNarrative(evidence);
     await contestWithEvidence(dispute.disputeId, narrative);
     console.log(`[route] dispute=${dispute.disputeId} action=submit narrative="${narrative}"`);
   } else {
