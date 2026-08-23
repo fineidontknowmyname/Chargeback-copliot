@@ -1,5 +1,5 @@
 import { receiveDisputeWebhook } from "./webhook/receiver";
-import { assembleEvidence } from "./evidence/assemble";
+import { assembleEvidence, fetchOrderRecord } from "./evidence/assemble";
 import { verifyGate } from "./gate/verify";
 import { routeOnGateResult } from "./gate/route";
 import { generateDefenseNarrative } from "./ai/narrative";
@@ -10,8 +10,9 @@ import { RoutingDecision } from "./types";
 export async function runPipeline(): Promise<RoutingDecision> {
   const dispute = receiveDisputeWebhook();
   const evidence = assembleEvidence(dispute);
+  const order = fetchOrderRecord(dispute.orderId);
 
-  const gateResult = verifyGate(dispute, evidence);
+  const gateResult = verifyGate(dispute, evidence, order);
   const decision = routeOnGateResult(gateResult);
 
   console.log(

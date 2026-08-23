@@ -13,6 +13,11 @@ export interface Evidence {
   proofOfDeliveryUrl: string;
 }
 
+export interface OrderRecord {
+  orderId: string;
+  trackingId: string;
+}
+
 export type GateFailureReason = string;
 
 export interface GateResult {
