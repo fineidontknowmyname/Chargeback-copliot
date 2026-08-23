@@ -20,4 +20,9 @@ describe("narrativeTraceableToFields", () => {
     const narrative = "The item was delivered before the dispute was filed.";
     expect(narrativeTraceableToFields(narrative, fields)).toBe(false);
   });
+
+  it("tolerates markdown-escaped underscores from the model output", () => {
+    const narrative = "Order order\\_1 was delivered by bluedart, tracking TRACK\\_1, before the dispute was filed.";
+    expect(narrativeTraceableToFields(narrative, fields)).toBe(true);
+  });
 });
