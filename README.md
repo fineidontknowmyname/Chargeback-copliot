@@ -31,28 +31,38 @@ RAZORPAY_KEY_SECRET=   # Razorpay test-mode key secret
 GEMINI_API_KEY=        # Google Gemini API key
 ```
 
+## Quick start
+
+```
+npm test                    # offline sanity check — expect "34 passed"
+npm run dev                 # starts the server on :4001
+```
+Then, in a browser: **http://localhost:4001/** — the Ops Console.
+Or, from another terminal: `curl -X POST http://localhost:4001/webhook/dispute`
+— response is the routing decision (`action: "submit"` or `"exception_queue"`);
+the full trace (gate rules, AI output, Razorpay response) prints in the
+`dev` terminal, not in the response body.
+
+`{"error":"pipeline_failed"}` back means check the `dev` terminal — almost
+always a Gemini/Razorpay API issue (see the quota note below), not a code bug.
+
 ## Running it
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts the Express webhook server (`POST /webhook/dispute`), auto-restarts on file changes. Port 4001 by default — pass `PORT=xxxx` to override. |
-| `npm run demo` | Runs the single mocked webhook dispute through the full pipeline once, prints the trace to the console. |
-| `npm run batch` | Runs all 9 fixtures in `data/dispute_batch.json` through the pipeline and prints aggregate metrics (pass rate, ₹ auto-cleared, escalation counts/reasons). |
-| `npm run showcase` | Runs a fail-case trace, a pass-case trace, and the full batch summary in one sequence — the live demo script. |
-| `npm run build` | Compiles to `dist/`. |
-| `npm run start` | Runs the compiled server from `dist/` (run `build` first). |
-| `npm test` | Runs the unit test suite (no network calls, no API keys needed). |
-
-`demo`, `batch`, `showcase`, and the webhook server all make real Gemini and
-Razorpay API calls. `npm test` does not — it's fully offline.
+| Command | What it does | Real API calls? |
+|---|---|---|
+| `npm test` | Unit test suite — gate, stopping rules, escalation, AI/Razorpay clients (mocked). | No |
+| `npm run dev` | Starts the Express server: `POST /webhook/dispute` + serves the Ops Console at `/`. Auto-restarts on file changes. Port 4001 (`PORT=xxxx` to override). | Yes, per request |
+| `npm run demo` | Runs the one mocked webhook dispute through the full pipeline once, prints the trace. | Yes, ~1 call |
+| `npm run batch` | Runs all 9 fixtures in `data/dispute_batch.json`, prints aggregate metrics (pass rate, ₹ auto-cleared, escalation counts/reasons). | Yes, up to ~7 calls |
+| `npm run showcase` | A fail-case trace + a pass-case trace + the full batch summary, timed — the live demo script. | Yes, up to ~9 calls |
+| `npm run build` / `npm run start` | Compile to `dist/`, then run the compiled server. | Yes, per request |
 
 ### Testing the webhook with Postman
 
 1. `npm run dev`
 2. `POST http://localhost:4001/webhook/dispute`, no body required
-3. The response is the routing decision (`submit` or `exception_queue`);
-   the full trace (gate reasons, AI output, Razorpay response) prints in
-   the server's terminal, not in the Postman response.
+3. Response is the routing decision; the full trace prints in the server's
+   terminal, not in Postman.
 
 ## Known constraint: Gemini free-tier quota
 
@@ -75,7 +85,12 @@ timing, use a paid tier or a fresh API key.
 /src/escalation structured escalation records for routed-away cases
 /src/trace      human-readable audit trace formatting
 /data           synthetic order/delivery/dispute fixtures
+/public         Ops Console (static HTML/CSS/JS, no build step) — served at `/` by `npm run dev`
 ```
 
 `src/pipeline.ts`'s `processDispute()` is the single entry point every
 runner (webhook, demo, batch, showcase) shares.
+
+The Ops Console reads `/data/summary.json` (real if present, a labeled
+placeholder otherwise) and is read-only — no forms, no filters, click a
+case row to expand its trace.
