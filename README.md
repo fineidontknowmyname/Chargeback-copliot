@@ -35,7 +35,7 @@ GEMINI_API_KEY=        # Google Gemini API key
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts the Express webhook server (`POST /webhook/dispute`), auto-restarts on file changes. Port 3000 by default — pass `PORT=xxxx` if that's taken. |
+| `npm run dev` | Starts the Express webhook server (`POST /webhook/dispute`), auto-restarts on file changes. Port 4001 by default — pass `PORT=xxxx` to override. |
 | `npm run demo` | Runs the single mocked webhook dispute through the full pipeline once, prints the trace to the console. |
 | `npm run batch` | Runs all 9 fixtures in `data/dispute_batch.json` through the pipeline and prints aggregate metrics (pass rate, ₹ auto-cleared, escalation counts/reasons). |
 | `npm run showcase` | Runs a fail-case trace, a pass-case trace, and the full batch summary in one sequence — the live demo script. |
@@ -48,7 +48,7 @@ Razorpay API calls. `npm test` does not — it's fully offline.
 
 ### Testing the webhook with Postman
 
-1. `PORT=4001 npm run dev`
+1. `npm run dev`
 2. `POST http://localhost:4001/webhook/dispute`, no body required
 3. The response is the routing decision (`submit` or `exception_queue`);
    the full trace (gate reasons, AI output, Razorpay response) prints in
