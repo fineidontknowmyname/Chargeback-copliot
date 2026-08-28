@@ -104,6 +104,16 @@ function renderTrackingRecordCard(trackingRecord) {
   );
 }
 
+function renderDisputeRecordCard(disputeRecord) {
+  if (!disputeRecord) {
+    return "";
+  }
+  const rows = Object.entries(disputeRecord)
+    .map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`)
+    .join("");
+  return renderEvidenceCard("Dispute filing", `<dl class="evidence-kv">${rows}</dl>`);
+}
+
 function renderCommsCard(commsSnippet) {
   if (!commsSnippet) {
     return "";
@@ -119,6 +129,7 @@ function renderRawEvidence(rawEvidence) {
     <div class="raw-evidence-grid">
       ${renderOrderRecordCard(rawEvidence.order_record)}
       ${renderTrackingRecordCard(rawEvidence.tracking_record)}
+      ${renderDisputeRecordCard(rawEvidence.dispute_record)}
       ${renderCommsCard(rawEvidence.comms_snippet)}
     </div>
   `;
@@ -146,13 +157,23 @@ function renderGroundingList(groundedClaims) {
   `;
 }
 
+function touchpointLabel(touchpoint) {
+  if (touchpoint === "narrative") {
+    return "Defense narrative";
+  }
+  if (touchpoint === "failure_explanation") {
+    return "Failure explanation";
+  }
+  return touchpoint;
+}
+
 function renderAiOutput(aiOutput) {
   if (!aiOutput || !aiOutput.text) {
     return `<div class="narrative-block"><div class="narrative-empty">AI output: not applicable for this case (stopped before generation).</div></div>`;
   }
   return `
     <div class="narrative-block">
-      <div class="narrative-touchpoint-tag">${aiOutput.touchpoint}</div>
+      <div class="narrative-touchpoint-tag">${touchpointLabel(aiOutput.touchpoint)}</div>
       <p class="narrative-text">${aiOutput.text}</p>
       ${renderGroundingList(aiOutput.grounded_claims)}
     </div>

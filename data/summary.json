@@ -11,7 +11,67 @@
   },
   "cases": [
     {
-      "case_id": "case_featured_001",
+      "case_id": "case_x_001",
+      "label": "X's case — delivery postdates dispute",
+      "status": "escalated",
+      "amount": 2199,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_x_001",
+          "customer": "X",
+          "placed_on": "2026-08-06",
+          "item": "Bluetooth Earphones (1x)"
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_X_001",
+          "carrier": "bluedart",
+          "scan_log": [
+            { "status": "Delivered", "ts": "2026-08-15T09:00:00.000Z", "note": "Handed to customer" }
+          ]
+        },
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": "Cardholder message via bank dispute form: \"Item not received, requesting chargeback.\""
+      },
+      "gate_trace": [
+        {
+          "rule": "delivery timing",
+          "result": "fail",
+          "reason": "delivery postdates dispute: delivered 2026-08-15T09:00:00.000Z, dispute filed 2026-08-10T10:00:00.000Z"
+        },
+        { "rule": "tracking ID match", "result": "pass", "reason": null },
+        { "rule": "required fields", "result": "pass", "reason": null }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "failure_explanation",
+        "text": "This defense failed the delivery-timing rule: the delivery scan is dated 2026-08-15T09:00:00.000Z, five days after the dispute was filed on 2026-08-10T10:00:00.000Z — a delivery that postdates the dispute cannot support a defense.",
+        "source_fields": ["gate_trace[0].reason"],
+        "grounded_claims": [
+          {
+            "claim": "delivery scan is dated 2026-08-15T09:00:00.000Z",
+            "field": "tracking_record.scan_log[0].ts",
+            "value": "2026-08-15T09:00:00.000Z"
+          },
+          {
+            "claim": "dispute was filed on 2026-08-10T10:00:00.000Z",
+            "field": "dispute_record.filed_at",
+            "value": "2026-08-10T10:00:00.000Z"
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "stubbed"
+      }
+    },
+    {
+      "case_id": "case_cleanpass_001",
       "label": "Order #RJ-88421 — item not delivered dispute",
       "status": "pass",
       "amount": 2450,
@@ -37,7 +97,11 @@
             }
           ]
         },
-        "comms_snippet": "Cardholder message via bank dispute form (2026-08-18): \"I never received this order, please refund.\""
+        "dispute_record": {
+          "filed_at": "2026-08-18T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": "Cardholder message via bank dispute form: \"I never received this order, please refund.\""
       },
       "gate_trace": [
         { "rule": "delivery timing", "result": "pass", "reason": null },
@@ -47,13 +111,14 @@
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "narrative",
-        "text": "The item for order RJ-88421 was delivered on 2026-08-14 at 3:22 PM via BlueDart (AWB BD9938217700), signed for at the security desk by S. Rao — four days before the dispute was filed on 2026-08-18. Delivery is corroborated by BlueDart's own scan log, which shows the shipment picked up on 2026-08-12 and progressing through transit before final delivery.",
+        "text": "The item for order RJ-88421 was delivered on 2026-08-14 at 3:22 PM via BlueDart (AWB BD9938217700), signed for at the security desk by S. Rao — before the dispute was filed on 2026-08-18. Delivery is corroborated by BlueDart's own scan log, which shows the shipment picked up on 2026-08-12 and progressing through transit before final delivery.",
         "source_fields": [
           "tracking_record.scan_log[3].ts",
           "tracking_record.awb_number",
           "tracking_record.carrier",
           "tracking_record.scan_log[3].note",
           "tracking_record.scan_log[0].ts",
+          "dispute_record.filed_at",
           "order_record.order_id"
         ],
         "grounded_claims": [
@@ -79,8 +144,8 @@
           },
           {
             "claim": "dispute was filed on 2026-08-18",
-            "field": "comms_snippet",
-            "value": "Cardholder message via bank dispute form (2026-08-18)"
+            "field": "dispute_record.filed_at",
+            "value": "2026-08-18T10:00:00.000Z"
           },
           {
             "claim": "shipment picked up on 2026-08-12",
@@ -95,64 +160,6 @@
         "gate": "real",
         "ai_output": "real",
         "razorpay_call": "real"
-      }
-    },
-    {
-      "case_id": "case_x_001",
-      "label": "X's case — delivery postdates dispute",
-      "status": "escalated",
-      "amount": 2199,
-      "raw_evidence": {
-        "order_record": {
-          "order_id": "order_x_001",
-          "customer": "X",
-          "placed_on": "2026-08-06",
-          "item": "Bluetooth Earphones (1x)",
-          "courier_assigned": "Ekart"
-        },
-        "tracking_record": {
-          "awb_number": "TRACK_X_001",
-          "carrier": "Ekart",
-          "scan_log": [
-            { "status": "Picked up", "ts": "2026-08-13T11:00:00+05:30" },
-            { "status": "Delivered", "ts": "2026-08-15T09:00:00+05:30", "note": "Handed to customer" }
-          ]
-        },
-        "comms_snippet": "Cardholder message via bank dispute form (2026-08-10): \"Item not received, requesting chargeback.\""
-      },
-      "gate_trace": [
-        {
-          "rule": "delivery timing",
-          "result": "fail",
-          "reason": "delivery postdates dispute: delivered 2026-08-15T09:00:00.000Z, dispute filed 2026-08-10T10:00:00.000Z"
-        },
-        { "rule": "tracking ID match", "result": "pass", "reason": null },
-        { "rule": "required fields", "result": "pass", "reason": null }
-      ],
-      "stopping_rule_triggered": null,
-      "ai_output": {
-        "touchpoint": "failure_explanation",
-        "text": "This defense failed the delivery-timing rule: the recorded delivery scan is dated 2026-08-15, five days after the dispute was filed on 2026-08-10 — a delivery date that postdates the dispute cannot support a defense.",
-        "source_fields": ["gate_trace[0].reason"],
-        "grounded_claims": [
-          {
-            "claim": "delivery scan is dated 2026-08-15",
-            "field": "tracking_record.scan_log[1].ts",
-            "value": "2026-08-15T09:00:00+05:30"
-          },
-          {
-            "claim": "dispute was filed on 2026-08-10",
-            "field": "comms_snippet",
-            "value": "Cardholder message via bank dispute form (2026-08-10)"
-          }
-        ]
-      },
-      "real_or_mocked": {
-        "dispute_event": "mocked",
-        "evidence_source": "mocked",
-        "gate": "real",
-        "ai_output": "real",
-        "razorpay_call": "stubbed"
       }
     },
     {
@@ -175,7 +182,11 @@
             { "status": "Delivered", "ts": "2026-08-05T09:00:00+05:30", "note": "Handed to customer" }
           ]
         },
-        "comms_snippet": "Cardholder message via bank dispute form (2026-08-10): \"Never got this, please investigate.\""
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": "Cardholder message via bank dispute form: \"Never got this, please investigate.\""
       },
       "gate_trace": [
         { "rule": "delivery timing", "result": "pass", "reason": null },
@@ -225,7 +236,11 @@
           "carrier": "",
           "scan_log": [{ "status": "Delivered", "ts": "2026-08-06T09:00:00+05:30" }]
         },
-        "comms_snippet": "Cardholder message via bank dispute form (2026-08-10): \"Package never arrived.\""
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": "Cardholder message via bank dispute form: \"Package never arrived.\""
       },
       "gate_trace": [
         { "rule": "delivery timing", "result": "pass", "reason": null },
@@ -271,7 +286,12 @@
           "carrier": "Ekart",
           "scan_log": [{ "status": "Delivered", "ts": "2026-08-07T09:00:00+05:30" }]
         },
-        "comms_snippet": "Bank dispute filing (2026-08-10) lists reported tracking ID as TRACK_BANK_CLAIMS_DIFFERENT_001, which does not match the merchant's own order record."
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "reason_code": "item_not_delivered",
+          "reported_tracking_id": "TRACK_BANK_CLAIMS_DIFFERENT_001"
+        },
+        "comms_snippet": "Bank dispute filing reports a different tracking ID than the merchant's own order record."
       },
       "gate_trace": [
         { "rule": "delivery timing", "result": "pass", "reason": null },
