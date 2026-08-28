@@ -21,19 +21,23 @@
     <div class="data-source" id="data-source"></div>
   </header>
 
-  <section class="summary-strip" id="summary-strip" aria-label="Batch summary"></section>
+  <main id="app-root">
+    <section class="featured-case" id="featured-case" aria-label="Featured case"></section>
 
-  <main>
-    <table class="case-table">
-      <thead>
-        <tr>
-          <th>Case</th>
-          <th>Status</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
-      <tbody id="case-table-body"></tbody>
-    </table>
+    <section class="summary-strip" id="summary-strip" aria-label="Batch summary"></section>
+
+    <section aria-label="All cases">
+      <table class="case-table">
+        <thead>
+          <tr>
+            <th>Case</th>
+            <th>Status</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody id="case-table-body"></tbody>
+      </table>
+    </section>
   </main>
 
   <script src="app.js"></script>

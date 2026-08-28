@@ -1,0 +1,297 @@
+{
+  "run_id": "sample-run-2026-08-23-001",
+  "generated_at": "2026-08-23T18:40:00.000Z",
+  "batch_summary": {
+    "cases_processed": 5,
+    "pass_count": 1,
+    "fail_count": 0,
+    "escalation_count": 4,
+    "amount_auto_cleared": 2450,
+    "currency": "INR"
+  },
+  "cases": [
+    {
+      "case_id": "case_featured_001",
+      "label": "Order #RJ-88421 — item not delivered dispute",
+      "status": "pass",
+      "amount": 2450,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "RJ-88421",
+          "customer": "R. Sharma",
+          "placed_on": "2026-08-11",
+          "item": "Wireless Mouse (1x)",
+          "courier_assigned": "BlueDart"
+        },
+        "tracking_record": {
+          "awb_number": "BD9938217700",
+          "carrier": "BlueDart",
+          "scan_log": [
+            { "status": "Picked up", "ts": "2026-08-12T14:02:00+05:30" },
+            { "status": "In transit", "ts": "2026-08-13T09:10:00+05:30" },
+            { "status": "Out for delivery", "ts": "2026-08-14T08:45:00+05:30" },
+            {
+              "status": "Delivered",
+              "ts": "2026-08-14T15:22:00+05:30",
+              "note": "Left at security desk, signed by S. Rao"
+            }
+          ]
+        },
+        "comms_snippet": "Cardholder message via bank dispute form (2026-08-18): \"I never received this order, please refund.\""
+      },
+      "gate_trace": [
+        { "rule": "delivery timing", "result": "pass", "reason": null },
+        { "rule": "tracking ID match", "result": "pass", "reason": null },
+        { "rule": "required fields", "result": "pass", "reason": null }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "narrative",
+        "text": "The item for order RJ-88421 was delivered on 2026-08-14 at 3:22 PM via BlueDart (AWB BD9938217700), signed for at the security desk by S. Rao — four days before the dispute was filed on 2026-08-18. Delivery is corroborated by BlueDart's own scan log, which shows the shipment picked up on 2026-08-12 and progressing through transit before final delivery.",
+        "source_fields": [
+          "tracking_record.scan_log[3].ts",
+          "tracking_record.awb_number",
+          "tracking_record.carrier",
+          "tracking_record.scan_log[3].note",
+          "tracking_record.scan_log[0].ts",
+          "order_record.order_id"
+        ],
+        "grounded_claims": [
+          {
+            "claim": "delivered on 2026-08-14 at 3:22 PM",
+            "field": "tracking_record.scan_log[3].ts",
+            "value": "2026-08-14T15:22:00+05:30"
+          },
+          {
+            "claim": "via BlueDart",
+            "field": "tracking_record.carrier",
+            "value": "BlueDart"
+          },
+          {
+            "claim": "AWB BD9938217700",
+            "field": "tracking_record.awb_number",
+            "value": "BD9938217700"
+          },
+          {
+            "claim": "signed for at the security desk by S. Rao",
+            "field": "tracking_record.scan_log[3].note",
+            "value": "Left at security desk, signed by S. Rao"
+          },
+          {
+            "claim": "dispute was filed on 2026-08-18",
+            "field": "comms_snippet",
+            "value": "Cardholder message via bank dispute form (2026-08-18)"
+          },
+          {
+            "claim": "shipment picked up on 2026-08-12",
+            "field": "tracking_record.scan_log[0].ts",
+            "value": "2026-08-12T14:02:00+05:30"
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "real"
+      }
+    },
+    {
+      "case_id": "case_x_001",
+      "label": "X's case — delivery postdates dispute",
+      "status": "escalated",
+      "amount": 2199,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_x_001",
+          "customer": "X",
+          "placed_on": "2026-08-06",
+          "item": "Bluetooth Earphones (1x)",
+          "courier_assigned": "Ekart"
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_X_001",
+          "carrier": "Ekart",
+          "scan_log": [
+            { "status": "Picked up", "ts": "2026-08-13T11:00:00+05:30" },
+            { "status": "Delivered", "ts": "2026-08-15T09:00:00+05:30", "note": "Handed to customer" }
+          ]
+        },
+        "comms_snippet": "Cardholder message via bank dispute form (2026-08-10): \"Item not received, requesting chargeback.\""
+      },
+      "gate_trace": [
+        {
+          "rule": "delivery timing",
+          "result": "fail",
+          "reason": "delivery postdates dispute: delivered 2026-08-15T09:00:00.000Z, dispute filed 2026-08-10T10:00:00.000Z"
+        },
+        { "rule": "tracking ID match", "result": "pass", "reason": null },
+        { "rule": "required fields", "result": "pass", "reason": null }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "failure_explanation",
+        "text": "This defense failed the delivery-timing rule: the recorded delivery scan is dated 2026-08-15, five days after the dispute was filed on 2026-08-10 — a delivery date that postdates the dispute cannot support a defense.",
+        "source_fields": ["gate_trace[0].reason"],
+        "grounded_claims": [
+          {
+            "claim": "delivery scan is dated 2026-08-15",
+            "field": "tracking_record.scan_log[1].ts",
+            "value": "2026-08-15T09:00:00+05:30"
+          },
+          {
+            "claim": "dispute was filed on 2026-08-10",
+            "field": "comms_snippet",
+            "value": "Cardholder message via bank dispute form (2026-08-10)"
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "stubbed"
+      }
+    },
+    {
+      "case_id": "case_trackmismatch_001",
+      "label": "Tracking ID mismatch",
+      "status": "escalated",
+      "amount": 1299,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_trackmismatch_001",
+          "customer": "K. Iyer",
+          "placed_on": "2026-08-04",
+          "item": "Phone Case (1x)",
+          "courier_assigned": "Delhivery"
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_WRONG_SCAN_001",
+          "carrier": "Delhivery",
+          "scan_log": [
+            { "status": "Delivered", "ts": "2026-08-05T09:00:00+05:30", "note": "Handed to customer" }
+          ]
+        },
+        "comms_snippet": "Cardholder message via bank dispute form (2026-08-10): \"Never got this, please investigate.\""
+      },
+      "gate_trace": [
+        { "rule": "delivery timing", "result": "pass", "reason": null },
+        {
+          "rule": "tracking ID match",
+          "result": "fail",
+          "reason": "tracking ID mismatch: evidence has TRACK_WRONG_SCAN_001, order has TRACK_MISMATCH_001"
+        },
+        { "rule": "required fields", "result": "pass", "reason": null }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "failure_explanation",
+        "text": "This defense failed the tracking-ID rule: the delivery scan's tracking ID (TRACK_WRONG_SCAN_001) does not match the tracking ID on the merchant's own order record (TRACK_MISMATCH_001), so the evidence cannot be confirmed as belonging to this order.",
+        "source_fields": ["gate_trace[1].reason"],
+        "grounded_claims": [
+          {
+            "claim": "delivery scan's tracking ID (TRACK_WRONG_SCAN_001)",
+            "field": "tracking_record.awb_number",
+            "value": "TRACK_WRONG_SCAN_001"
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "stubbed"
+      }
+    },
+    {
+      "case_id": "case_missingfield_001",
+      "label": "Missing required field — carrier",
+      "status": "escalated",
+      "amount": 599,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_missingfield_001",
+          "customer": "P. Verma",
+          "placed_on": "2026-08-05",
+          "item": "USB Cable (1x)",
+          "courier_assigned": "(not on file)"
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_MISSING_001",
+          "carrier": "",
+          "scan_log": [{ "status": "Delivered", "ts": "2026-08-06T09:00:00+05:30" }]
+        },
+        "comms_snippet": "Cardholder message via bank dispute form (2026-08-10): \"Package never arrived.\""
+      },
+      "gate_trace": [
+        { "rule": "delivery timing", "result": "pass", "reason": null },
+        { "rule": "tracking ID match", "result": "pass", "reason": null },
+        { "rule": "required fields", "result": "fail", "reason": "missing carrier" }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "failure_explanation",
+        "text": "This defense could not be auto-cleared because the carrier field is missing from the delivery record — required evidence to confirm who handled and delivered the shipment.",
+        "source_fields": ["gate_trace[2].reason"],
+        "grounded_claims": [
+          {
+            "claim": "the carrier field is missing",
+            "field": "tracking_record.carrier",
+            "value": ""
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "stubbed"
+      }
+    },
+    {
+      "case_id": "case_conflict_001",
+      "label": "Stopping rule — conflicting evidence sources",
+      "status": "escalated",
+      "amount": 4999,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_conflict_001",
+          "customer": "N. Fernandes",
+          "placed_on": "2026-08-06",
+          "item": "Smartwatch (1x)",
+          "courier_assigned": "Ekart"
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_CONFLICT_001",
+          "carrier": "Ekart",
+          "scan_log": [{ "status": "Delivered", "ts": "2026-08-07T09:00:00+05:30" }]
+        },
+        "comms_snippet": "Bank dispute filing (2026-08-10) lists reported tracking ID as TRACK_BANK_CLAIMS_DIFFERENT_001, which does not match the merchant's own order record."
+      },
+      "gate_trace": [
+        { "rule": "delivery timing", "result": "pass", "reason": null },
+        { "rule": "tracking ID match", "result": "pass", "reason": null },
+        { "rule": "required fields", "result": "pass", "reason": null }
+      ],
+      "stopping_rule_triggered": "conflicting evidence: dispute reports tracking ID TRACK_BANK_CLAIMS_DIFFERENT_001, order DB has TRACK_CONFLICT_001",
+      "ai_output": {
+        "touchpoint": null,
+        "text": null,
+        "source_fields": [],
+        "grounded_claims": []
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "not_applicable",
+        "razorpay_call": "stubbed"
+      }
+    }
+  ]
+}
