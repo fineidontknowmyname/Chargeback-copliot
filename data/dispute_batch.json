@@ -3,48 +3,56 @@
     "disputeId": "dp_batch_clean_001",
     "orderId": "order_stub_001",
     "filedAt": "2026-08-20T10:00:00.000Z",
+    "respondBy": "2026-08-30T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   },
   {
     "disputeId": "dp_batch_clean_002",
     "orderId": "order_clean_002",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-15T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   },
   {
     "disputeId": "dp_batch_clean_003",
     "orderId": "order_clean_003",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   },
   {
     "disputeId": "dp_batch_clean_004",
     "orderId": "order_clean_004",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   },
   {
     "disputeId": "dp_batch_postdate_001",
     "orderId": "order_x_001",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   },
   {
     "disputeId": "dp_batch_trackmismatch_001",
     "orderId": "order_trackmismatch_001",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   },
   {
     "disputeId": "dp_batch_missingfield_001",
     "orderId": "order_missingfield_001",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   },
   {
     "disputeId": "dp_batch_conflict_001",
     "orderId": "order_conflict_001",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered",
     "reportedTrackingId": "TRACK_BANK_CLAIMS_DIFFERENT_001"
   },
@@ -52,6 +60,7 @@
     "disputeId": "dp_batch_massfail_001",
     "orderId": "order_massfail_001",
     "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered"
   }
 ]
