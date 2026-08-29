@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { verifyGate } from "./verify";
+import { receiveDisputeWebhook } from "../webhook/receiver";
 import { DisputePayload, Evidence, OrderRecord } from "../types";
 
 const dispute: DisputePayload = {
   disputeId: "dp_x_001",
   orderId: "order_x_001",
   filedAt: "2026-08-10T10:00:00.000Z",
+  respondBy: "2026-08-20T10:00:00.000Z",
   reasonCode: "item_not_delivered",
 };
 
@@ -72,5 +74,18 @@ describe("verifyGate", () => {
   it("does not false-positive a missing field on clean evidence", () => {
     const result = verifyGate(dispute, cleanEvidence, order);
     expect(result.reasons.some((r) => r.startsWith("missing "))).toBe(false);
+  });
+});
+
+describe("respondBy fixture coverage", () => {
+  it("X's fixture carries a present, correctly-typed respondBy", () => {
+    expect(typeof dispute.respondBy).toBe("string");
+    expect(new Date(dispute.respondBy).toString()).not.toBe("Invalid Date");
+  });
+
+  it("the clean-pass webhook fixture carries a present, correctly-typed respondBy", () => {
+    const cleanPassDispute = receiveDisputeWebhook();
+    expect(typeof cleanPassDispute.respondBy).toBe("string");
+    expect(new Date(cleanPassDispute.respondBy).toString()).not.toBe("Invalid Date");
   });
 });

@@ -21,6 +21,7 @@ describe("synthetic evidence store", () => {
       disputeId: "dp_test_clean",
       orderId: "order_stub_001",
       filedAt: "2026-08-20T10:00:00.000Z",
+      respondBy: "2026-08-30T10:00:00.000Z",
       reasonCode: "item_not_delivered",
     };
     const cleanResult = verifyGate(
@@ -34,6 +35,7 @@ describe("synthetic evidence store", () => {
       disputeId: "dp_test_x",
       orderId: "order_x_001",
       filedAt: "2026-08-10T10:00:00.000Z",
+      respondBy: "2026-08-20T10:00:00.000Z",
       reasonCode: "item_not_delivered",
     };
     const xResult = verifyGate(

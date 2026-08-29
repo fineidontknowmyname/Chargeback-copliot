@@ -2,6 +2,7 @@ export interface DisputePayload {
   disputeId: string;
   orderId: string;
   filedAt: string;
+  respondBy: string;
   reasonCode: "item_not_delivered";
   reportedTrackingId?: string;
 }
