@@ -10,3 +10,18 @@ export function narrativeTraceableToFields(narrative: string, fields: Evidence):
     lower.includes(value.toLowerCase())
   );
 }
+
+export interface GroundedClaim {
+  claim: string;
+  field: string;
+  value: string;
+}
+
+export function deriveGroundedClaims(narrative: string, fields: Record<string, string>): GroundedClaim[] {
+  const normalized = stripMarkdownEscapes(narrative);
+  const lower = normalized.toLowerCase();
+
+  return Object.entries(fields)
+    .filter(([, value]) => value && lower.includes(value.toLowerCase()))
+    .map(([field, value]) => ({ claim: value, field, value }));
+}

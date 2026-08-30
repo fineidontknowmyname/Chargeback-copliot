@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatCaseTrace } from "./format";
 import { ProcessDisputeResult } from "../pipeline";
-import { DisputePayload, OrderRecord } from "../types";
+import { DisputePayload, Evidence, OrderRecord } from "../types";
 
 const dispute: DisputePayload = {
   disputeId: "dp_1",
@@ -13,11 +13,20 @@ const dispute: DisputePayload = {
 
 const order: OrderRecord = { orderId: "order_1", trackingId: "TRACK_1", amount: 1000 };
 
+const evidence: Evidence = {
+  orderId: "order_1",
+  trackingId: "TRACK_1",
+  deliveryTs: "2026-08-05T09:00:00.000Z",
+  carrier: "bluedart",
+  proofOfDeliveryUrl: "https://example.invalid/pod.pdf",
+};
+
 describe("formatCaseTrace", () => {
   it("renders a submit-path trace with the narrative and Razorpay result", () => {
     const result: ProcessDisputeResult = {
       decision: { action: "submit", gateResult: { pass: true, reasons: [] }, stoppingReasons: [] },
       order,
+      evidence,
       narrative: "The item was delivered.",
       razorpayResult: { status: 404, body: { message: "no Route matched" } },
     };
@@ -38,6 +47,7 @@ describe("formatCaseTrace", () => {
         stoppingReasons: [],
       },
       order,
+      evidence,
       escalation: {
         disputeId: "dp_1",
         orderId: "order_1",
@@ -63,6 +73,7 @@ describe("formatCaseTrace", () => {
         stoppingReasons: ["conflicting evidence: ..."],
       },
       order,
+      evidence,
     };
     const trace = formatCaseTrace(dispute, result);
     expect(trace).toContain("Stopping rules: TRIGGERED");

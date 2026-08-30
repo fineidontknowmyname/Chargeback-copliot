@@ -1,5 +1,12 @@
 [
   {
+    "disputeId": "dp_batch_postdate_001",
+    "orderId": "order_x_001",
+    "filedAt": "2026-08-10T10:00:00.000Z",
+    "respondBy": "2026-08-20T10:00:00.000Z",
+    "reasonCode": "item_not_delivered"
+  },
+  {
     "disputeId": "dp_batch_clean_001",
     "orderId": "order_stub_001",
     "filedAt": "2026-08-20T10:00:00.000Z",
@@ -23,13 +30,6 @@
   {
     "disputeId": "dp_batch_clean_004",
     "orderId": "order_clean_004",
-    "filedAt": "2026-08-10T10:00:00.000Z",
-    "respondBy": "2026-08-20T10:00:00.000Z",
-    "reasonCode": "item_not_delivered"
-  },
-  {
-    "disputeId": "dp_batch_postdate_001",
-    "orderId": "order_x_001",
     "filedAt": "2026-08-10T10:00:00.000Z",
     "respondBy": "2026-08-20T10:00:00.000Z",
     "reasonCode": "item_not_delivered"

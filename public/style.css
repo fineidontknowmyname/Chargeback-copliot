@@ -22,6 +22,10 @@
   --badge-stopping-bg: rgba(193, 90, 90, 0.16);
   --badge-stopping-border: rgba(193, 90, 90, 0.5);
   --badge-stopping-text: #e28080;
+
+  --badge-error-bg: rgba(139, 150, 165, 0.16);
+  --badge-error-border: rgba(139, 150, 165, 0.45);
+  --badge-error-text: #aab4c2;
 }
 
 * {
@@ -119,6 +123,12 @@ body {
   color: var(--badge-stopping-text);
 }
 
+.badge-error {
+  background: var(--badge-error-bg);
+  border-color: var(--badge-error-border);
+  color: var(--badge-error-text);
+}
+
 /* ---- Featured case panel ---- */
 
 .featured-case {
@@ -191,6 +201,23 @@ body {
   background: var(--badge-stopping-bg);
   border: 1px solid var(--badge-stopping-border);
   color: var(--badge-stopping-text);
+}
+
+.gate-verdict-line.verdict-error {
+  background: var(--badge-error-bg);
+  border: 1px solid var(--badge-error-border);
+  color: var(--badge-error-text);
+}
+
+.error-message-line {
+  font-size: 12px;
+  color: var(--badge-error-text);
+  background: var(--badge-error-bg);
+  border: 1px solid var(--badge-error-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+  word-break: break-word;
 }
 
 .section-heading {

@@ -1,41 +1,45 @@
 {
-  "run_id": "sample-run-2026-08-23-001",
-  "generated_at": "2026-08-23T18:40:00.000Z",
+  "run_id": "real-run-1788106235694",
+  "generated_at": "2026-08-30T16:10:35.694Z",
   "batch_summary": {
-    "cases_processed": 5,
-    "pass_count": 1,
+    "cases_processed": 9,
+    "pass_count": 4,
     "fail_count": 0,
     "escalation_count": 4,
-    "amount_auto_cleared": 2450,
+    "error_count": 1,
+    "amount_auto_cleared": 7796,
     "currency": "INR"
   },
   "cases": [
     {
-      "case_id": "case_x_001",
-      "label": "X's case — delivery postdates dispute",
+      "case_id": "dp_batch_postdate_001",
+      "label": "Order order_x_001 — delivery timing failed",
       "status": "escalated",
       "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 2199,
       "raw_evidence": {
         "order_record": {
           "order_id": "order_x_001",
-          "customer": "X",
-          "placed_on": "2026-08-06",
-          "item": "Bluetooth Earphones (1x)"
+          "tracking_id": "TRACK_X_001",
+          "amount": 2199
         },
         "tracking_record": {
           "awb_number": "TRACK_X_001",
           "carrier": "bluedart",
           "scan_log": [
-            { "status": "Delivered", "ts": "2026-08-15T09:00:00.000Z", "note": "Handed to customer" }
-          ]
+            {
+              "status": "Delivered",
+              "ts": "2026-08-15T09:00:00.000Z"
+            }
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/x.pdf"
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
           "respond_by": "2026-08-20T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
-        "comms_snippet": "Cardholder message via bank dispute form: \"Item not received, requesting chargeback.\""
+        "comms_snippet": null
       },
       "gate_trace": [
         {
@@ -43,23 +47,34 @@
           "result": "fail",
           "reason": "delivery postdates dispute: delivered 2026-08-15T09:00:00.000Z, dispute filed 2026-08-10T10:00:00.000Z"
         },
-        { "rule": "tracking ID match", "result": "pass", "reason": null },
-        { "rule": "required fields", "result": "pass", "reason": null }
+        {
+          "rule": "tracking ID match",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "required fields",
+          "result": "pass",
+          "reason": null
+        }
       ],
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "failure_explanation",
-        "text": "This defense failed the delivery-timing rule: the delivery scan is dated 2026-08-15T09:00:00.000Z, five days after the dispute was filed on 2026-08-10T10:00:00.000Z — a delivery that postdates the dispute cannot support a defense.",
-        "source_fields": ["gate_trace[0].reason"],
+        "text": "The chargeback defense was flagged because the delivery postdates the dispute. The delivery date of 2026-08-15T09:00:00.000Z is after the dispute was filed on 2026-08-10T10:00:00.000Z.",
+        "source_fields": [
+          "deliveryTs",
+          "filedAt"
+        ],
         "grounded_claims": [
           {
-            "claim": "delivery scan is dated 2026-08-15T09:00:00.000Z",
-            "field": "tracking_record.scan_log[0].ts",
+            "claim": "2026-08-15T09:00:00.000Z",
+            "field": "deliveryTs",
             "value": "2026-08-15T09:00:00.000Z"
           },
           {
-            "claim": "dispute was filed on 2026-08-10T10:00:00.000Z",
-            "field": "dispute_record.filed_at",
+            "claim": "2026-08-10T10:00:00.000Z",
+            "field": "filedAt",
             "value": "2026-08-10T10:00:00.000Z"
           }
         ]
@@ -73,88 +88,88 @@
       }
     },
     {
-      "case_id": "case_cleanpass_001",
-      "label": "Order #RJ-88421 — item not delivered dispute",
+      "case_id": "dp_batch_clean_001",
+      "label": "Order order_stub_001 — auto-cleared",
       "status": "pass",
-      "respond_by": "2026-08-23T10:00:00.000Z",
-      "amount": 2450,
+      "respond_by": "2026-08-30T10:00:00.000Z",
+      "amount": 1499,
       "raw_evidence": {
         "order_record": {
-          "order_id": "RJ-88421",
-          "customer": "R. Sharma",
-          "placed_on": "2026-08-11",
-          "item": "Wireless Mouse (1x)",
-          "courier_assigned": "BlueDart"
+          "order_id": "order_stub_001",
+          "tracking_id": "TRACK_STUB_001",
+          "amount": 1499
         },
         "tracking_record": {
-          "awb_number": "BD9938217700",
-          "carrier": "BlueDart",
+          "awb_number": "TRACK_STUB_001",
+          "carrier": "stub-carrier",
           "scan_log": [
-            { "status": "Picked up", "ts": "2026-08-12T14:02:00+05:30" },
-            { "status": "In transit", "ts": "2026-08-13T09:10:00+05:30" },
-            { "status": "Out for delivery", "ts": "2026-08-14T08:45:00+05:30" },
             {
               "status": "Delivered",
-              "ts": "2026-08-14T15:22:00+05:30",
-              "note": "Left at security desk, signed by S. Rao"
+              "ts": "2026-08-15T09:00:00.000Z"
             }
-          ]
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/stub.pdf"
         },
         "dispute_record": {
-          "filed_at": "2026-08-18T10:00:00.000Z",
-          "respond_by": "2026-08-23T10:00:00.000Z",
+          "filed_at": "2026-08-20T10:00:00.000Z",
+          "respond_by": "2026-08-30T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
-        "comms_snippet": "Cardholder message via bank dispute form: \"I never received this order, please refund.\""
+        "comms_snippet": null
       },
       "gate_trace": [
-        { "rule": "delivery timing", "result": "pass", "reason": null },
-        { "rule": "tracking ID match", "result": "pass", "reason": null },
-        { "rule": "required fields", "result": "pass", "reason": null }
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "tracking ID match",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "required fields",
+          "result": "pass",
+          "reason": null
+        }
       ],
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "narrative",
-        "text": "The item for order RJ-88421 was delivered on 2026-08-14 at 3:22 PM via BlueDart (AWB BD9938217700), signed for at the security desk by S. Rao — before the dispute was filed on 2026-08-18. Delivery is corroborated by BlueDart's own scan log, which shows the shipment picked up on 2026-08-12 and progressing through transit before final delivery.",
+        "text": "The \"item not delivered\" dispute for Order ID order_stub_001 is invalid. Our records confirm delivery occurred on 2026-08-15T09:00:00.000Z, prior to the dispute being filed. Proof of delivery is available via stub-carrier using tracking ID TRACK_STUB_001, and can be accessed at https://example.invalid/pod/stub.pdf.",
         "source_fields": [
-          "tracking_record.scan_log[3].ts",
-          "tracking_record.awb_number",
-          "tracking_record.carrier",
-          "tracking_record.scan_log[3].note",
-          "tracking_record.scan_log[0].ts",
-          "dispute_record.filed_at",
-          "order_record.order_id"
+          "orderId",
+          "trackingId",
+          "carrier",
+          "deliveryTs",
+          "proofOfDeliveryUrl"
         ],
         "grounded_claims": [
           {
-            "claim": "delivered on 2026-08-14 at 3:22 PM",
-            "field": "tracking_record.scan_log[3].ts",
-            "value": "2026-08-14T15:22:00+05:30"
+            "claim": "order_stub_001",
+            "field": "orderId",
+            "value": "order_stub_001"
           },
           {
-            "claim": "via BlueDart",
-            "field": "tracking_record.carrier",
-            "value": "BlueDart"
+            "claim": "TRACK_STUB_001",
+            "field": "trackingId",
+            "value": "TRACK_STUB_001"
           },
           {
-            "claim": "AWB BD9938217700",
-            "field": "tracking_record.awb_number",
-            "value": "BD9938217700"
+            "claim": "stub-carrier",
+            "field": "carrier",
+            "value": "stub-carrier"
           },
           {
-            "claim": "signed for at the security desk by S. Rao",
-            "field": "tracking_record.scan_log[3].note",
-            "value": "Left at security desk, signed by S. Rao"
+            "claim": "2026-08-15T09:00:00.000Z",
+            "field": "deliveryTs",
+            "value": "2026-08-15T09:00:00.000Z"
           },
           {
-            "claim": "dispute was filed on 2026-08-18",
-            "field": "dispute_record.filed_at",
-            "value": "2026-08-18T10:00:00.000Z"
-          },
-          {
-            "claim": "shipment picked up on 2026-08-12",
-            "field": "tracking_record.scan_log[0].ts",
-            "value": "2026-08-12T14:02:00+05:30"
+            "claim": "https://example.invalid/pod/stub.pdf",
+            "field": "proofOfDeliveryUrl",
+            "value": "https://example.invalid/pod/stub.pdf"
           }
         ]
       },
@@ -167,52 +182,352 @@
       }
     },
     {
-      "case_id": "case_trackmismatch_001",
-      "label": "Tracking ID mismatch",
+      "case_id": "dp_batch_clean_002",
+      "label": "Order order_clean_002 — auto-cleared",
+      "status": "pass",
+      "respond_by": "2026-08-15T10:00:00.000Z",
+      "amount": 799,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_clean_002",
+          "tracking_id": "TRACK_CLEAN_002",
+          "amount": 799
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_CLEAN_002",
+          "carrier": "delhivery",
+          "scan_log": [
+            {
+              "status": "Delivered",
+              "ts": "2026-08-02T09:00:00.000Z"
+            }
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/clean002.pdf"
+        },
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-15T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": null
+      },
+      "gate_trace": [
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "tracking ID match",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "required fields",
+          "result": "pass",
+          "reason": null
+        }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "narrative",
+        "text": "The item for order_clean_002 was delivered on 2026-08-02T09:00:00.000Z, prior to the dispute filing. Proof of delivery is available via delhivery tracking ID TRACK_CLEAN_002 and at https://example.invalid/pod/clean002.pdf. This confirms the successful delivery of the ordered item.",
+        "source_fields": [
+          "orderId",
+          "trackingId",
+          "carrier",
+          "deliveryTs",
+          "proofOfDeliveryUrl"
+        ],
+        "grounded_claims": [
+          {
+            "claim": "order_clean_002",
+            "field": "orderId",
+            "value": "order_clean_002"
+          },
+          {
+            "claim": "TRACK_CLEAN_002",
+            "field": "trackingId",
+            "value": "TRACK_CLEAN_002"
+          },
+          {
+            "claim": "delhivery",
+            "field": "carrier",
+            "value": "delhivery"
+          },
+          {
+            "claim": "2026-08-02T09:00:00.000Z",
+            "field": "deliveryTs",
+            "value": "2026-08-02T09:00:00.000Z"
+          },
+          {
+            "claim": "https://example.invalid/pod/clean002.pdf",
+            "field": "proofOfDeliveryUrl",
+            "value": "https://example.invalid/pod/clean002.pdf"
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "real"
+      }
+    },
+    {
+      "case_id": "dp_batch_clean_003",
+      "label": "Order order_clean_003 — auto-cleared",
+      "status": "pass",
+      "respond_by": "2026-08-20T10:00:00.000Z",
+      "amount": 3499,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_clean_003",
+          "tracking_id": "TRACK_CLEAN_003",
+          "amount": 3499
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_CLEAN_003",
+          "carrier": "ekart",
+          "scan_log": [
+            {
+              "status": "Delivered",
+              "ts": "2026-08-03T09:00:00.000Z"
+            }
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/clean003.pdf"
+        },
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-20T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": null
+      },
+      "gate_trace": [
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "tracking ID match",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "required fields",
+          "result": "pass",
+          "reason": null
+        }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "narrative",
+        "text": "The item for Order ID order_clean_003 was delivered on 2026-08-03T09:00:00.000Z, prior to the dispute being filed. Proof of delivery is available via ekart tracking ID TRACK_CLEAN_003 and can be viewed at https://example.invalid/pod/clean003.pdf. This confirms the successful fulfillment of the order.",
+        "source_fields": [
+          "orderId",
+          "trackingId",
+          "carrier",
+          "deliveryTs",
+          "proofOfDeliveryUrl"
+        ],
+        "grounded_claims": [
+          {
+            "claim": "order_clean_003",
+            "field": "orderId",
+            "value": "order_clean_003"
+          },
+          {
+            "claim": "TRACK_CLEAN_003",
+            "field": "trackingId",
+            "value": "TRACK_CLEAN_003"
+          },
+          {
+            "claim": "ekart",
+            "field": "carrier",
+            "value": "ekart"
+          },
+          {
+            "claim": "2026-08-03T09:00:00.000Z",
+            "field": "deliveryTs",
+            "value": "2026-08-03T09:00:00.000Z"
+          },
+          {
+            "claim": "https://example.invalid/pod/clean003.pdf",
+            "field": "proofOfDeliveryUrl",
+            "value": "https://example.invalid/pod/clean003.pdf"
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "real"
+      }
+    },
+    {
+      "case_id": "dp_batch_clean_004",
+      "label": "Order order_clean_004 — auto-cleared",
+      "status": "pass",
+      "respond_by": "2026-08-20T10:00:00.000Z",
+      "amount": 1999,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_clean_004",
+          "tracking_id": "TRACK_CLEAN_004",
+          "amount": 1999
+        },
+        "tracking_record": {
+          "awb_number": "TRACK_CLEAN_004",
+          "carrier": "bluedart",
+          "scan_log": [
+            {
+              "status": "Delivered",
+              "ts": "2026-08-04T09:00:00.000Z"
+            }
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/clean004.pdf"
+        },
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-20T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": null
+      },
+      "gate_trace": [
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "tracking ID match",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "required fields",
+          "result": "pass",
+          "reason": null
+        }
+      ],
+      "stopping_rule_triggered": null,
+      "ai_output": {
+        "touchpoint": "narrative",
+        "text": "The item for order_clean_004 was delivered on 2026-08-04T09:00:00.000Z, prior to the dispute being filed. Proof of delivery is available via bluedart tracking ID TRACK_CLEAN_004 at https://example.invalid/pod/clean004.pdf. This clearly demonstrates the item was received by the customer.",
+        "source_fields": [
+          "orderId",
+          "trackingId",
+          "carrier",
+          "deliveryTs",
+          "proofOfDeliveryUrl"
+        ],
+        "grounded_claims": [
+          {
+            "claim": "order_clean_004",
+            "field": "orderId",
+            "value": "order_clean_004"
+          },
+          {
+            "claim": "TRACK_CLEAN_004",
+            "field": "trackingId",
+            "value": "TRACK_CLEAN_004"
+          },
+          {
+            "claim": "bluedart",
+            "field": "carrier",
+            "value": "bluedart"
+          },
+          {
+            "claim": "2026-08-04T09:00:00.000Z",
+            "field": "deliveryTs",
+            "value": "2026-08-04T09:00:00.000Z"
+          },
+          {
+            "claim": "https://example.invalid/pod/clean004.pdf",
+            "field": "proofOfDeliveryUrl",
+            "value": "https://example.invalid/pod/clean004.pdf"
+          }
+        ]
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "real",
+        "razorpay_call": "real"
+      }
+    },
+    {
+      "case_id": "dp_batch_trackmismatch_001",
+      "label": "Order order_trackmismatch_001 — tracking ID match failed",
       "status": "escalated",
       "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 1299,
       "raw_evidence": {
         "order_record": {
           "order_id": "order_trackmismatch_001",
-          "customer": "K. Iyer",
-          "placed_on": "2026-08-04",
-          "item": "Phone Case (1x)",
-          "courier_assigned": "Delhivery"
+          "tracking_id": "TRACK_MISMATCH_001",
+          "amount": 1299
         },
         "tracking_record": {
           "awb_number": "TRACK_WRONG_SCAN_001",
-          "carrier": "Delhivery",
+          "carrier": "delhivery",
           "scan_log": [
-            { "status": "Delivered", "ts": "2026-08-05T09:00:00+05:30", "note": "Handed to customer" }
-          ]
+            {
+              "status": "Delivered",
+              "ts": "2026-08-05T09:00:00.000Z"
+            }
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/trackmismatch001.pdf"
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
           "respond_by": "2026-08-20T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
-        "comms_snippet": "Cardholder message via bank dispute form: \"Never got this, please investigate.\""
+        "comms_snippet": null
       },
       "gate_trace": [
-        { "rule": "delivery timing", "result": "pass", "reason": null },
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
         {
           "rule": "tracking ID match",
           "result": "fail",
           "reason": "tracking ID mismatch: evidence has TRACK_WRONG_SCAN_001, order has TRACK_MISMATCH_001"
         },
-        { "rule": "required fields", "result": "pass", "reason": null }
+        {
+          "rule": "required fields",
+          "result": "pass",
+          "reason": null
+        }
       ],
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "failure_explanation",
-        "text": "This defense failed the tracking-ID rule: the delivery scan's tracking ID (TRACK_WRONG_SCAN_001) does not match the tracking ID on the merchant's own order record (TRACK_MISMATCH_001), so the evidence cannot be confirmed as belonging to this order.",
-        "source_fields": ["gate_trace[1].reason"],
+        "text": "The chargeback defense was routed to an exception queue due to a **tracking ID mismatch**. The evidence provided shows tracking ID \"TRACK_WRONG_SCAN_001,\" while the order record lists \"TRACK_MISMATCH_001.\"",
+        "source_fields": [
+          "evidenceTrackingId",
+          "orderTrackingId"
+        ],
         "grounded_claims": [
           {
-            "claim": "delivery scan's tracking ID (TRACK_WRONG_SCAN_001)",
-            "field": "tracking_record.awb_number",
+            "claim": "TRACK_WRONG_SCAN_001",
+            "field": "evidenceTrackingId",
             "value": "TRACK_WRONG_SCAN_001"
+          },
+          {
+            "claim": "TRACK_MISMATCH_001",
+            "field": "orderTrackingId",
+            "value": "TRACK_MISMATCH_001"
           }
         ]
       },
@@ -225,75 +540,90 @@
       }
     },
     {
-      "case_id": "case_missingfield_001",
-      "label": "Missing required field — carrier",
-      "status": "escalated",
+      "case_id": "dp_batch_missingfield_001",
+      "label": "Order order_missingfield_001 — required fields failed",
+      "status": "error",
       "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 599,
       "raw_evidence": {
         "order_record": {
           "order_id": "order_missingfield_001",
-          "customer": "P. Verma",
-          "placed_on": "2026-08-05",
-          "item": "USB Cable (1x)",
-          "courier_assigned": "(not on file)"
+          "tracking_id": "TRACK_MISSING_001",
+          "amount": 599
         },
         "tracking_record": {
           "awb_number": "TRACK_MISSING_001",
-          "carrier": "",
-          "scan_log": [{ "status": "Delivered", "ts": "2026-08-06T09:00:00+05:30" }]
+          "carrier": null,
+          "scan_log": [
+            {
+              "status": "Delivered",
+              "ts": "2026-08-06T09:00:00.000Z"
+            }
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/missingfield001.pdf"
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
           "respond_by": "2026-08-20T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
-        "comms_snippet": "Cardholder message via bank dispute form: \"Package never arrived.\""
+        "comms_snippet": null
       },
       "gate_trace": [
-        { "rule": "delivery timing", "result": "pass", "reason": null },
-        { "rule": "tracking ID match", "result": "pass", "reason": null },
-        { "rule": "required fields", "result": "fail", "reason": "missing carrier" }
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "tracking ID match",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "required fields",
+          "result": "fail",
+          "reason": "missing carrier"
+        }
       ],
       "stopping_rule_triggered": null,
       "ai_output": {
-        "touchpoint": "failure_explanation",
-        "text": "This defense could not be auto-cleared because the carrier field is missing from the delivery record — required evidence to confirm who handled and delivered the shipment.",
-        "source_fields": ["gate_trace[2].reason"],
-        "grounded_claims": [
-          {
-            "claim": "the carrier field is missing",
-            "field": "tracking_record.carrier",
-            "value": ""
-          }
-        ]
+        "touchpoint": null,
+        "text": null,
+        "source_fields": [],
+        "grounded_claims": []
       },
       "real_or_mocked": {
         "dispute_event": "mocked",
         "evidence_source": "mocked",
         "gate": "real",
-        "ai_output": "real",
+        "ai_output": "not_applicable",
         "razorpay_call": "stubbed"
-      }
+      },
+      "error_message": "Gemini API error 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
     },
     {
-      "case_id": "case_conflict_001",
-      "label": "Stopping rule — conflicting evidence sources",
+      "case_id": "dp_batch_conflict_001",
+      "label": "Order order_conflict_001 — stopping rule triggered",
       "status": "escalated",
       "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 4999,
       "raw_evidence": {
         "order_record": {
           "order_id": "order_conflict_001",
-          "customer": "N. Fernandes",
-          "placed_on": "2026-08-06",
-          "item": "Smartwatch (1x)",
-          "courier_assigned": "Ekart"
+          "tracking_id": "TRACK_CONFLICT_001",
+          "amount": 4999
         },
         "tracking_record": {
           "awb_number": "TRACK_CONFLICT_001",
-          "carrier": "Ekart",
-          "scan_log": [{ "status": "Delivered", "ts": "2026-08-07T09:00:00+05:30" }]
+          "carrier": "ekart",
+          "scan_log": [
+            {
+              "status": "Delivered",
+              "ts": "2026-08-07T09:00:00.000Z"
+            }
+          ],
+          "proof_of_delivery_url": "https://example.invalid/pod/conflict001.pdf"
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
@@ -301,14 +631,83 @@
           "reason_code": "item_not_delivered",
           "reported_tracking_id": "TRACK_BANK_CLAIMS_DIFFERENT_001"
         },
-        "comms_snippet": "Bank dispute filing reports a different tracking ID than the merchant's own order record."
+        "comms_snippet": null
       },
       "gate_trace": [
-        { "rule": "delivery timing", "result": "pass", "reason": null },
-        { "rule": "tracking ID match", "result": "pass", "reason": null },
-        { "rule": "required fields", "result": "pass", "reason": null }
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "tracking ID match",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "required fields",
+          "result": "pass",
+          "reason": null
+        }
       ],
       "stopping_rule_triggered": "conflicting evidence: dispute reports tracking ID TRACK_BANK_CLAIMS_DIFFERENT_001, order DB has TRACK_CONFLICT_001",
+      "ai_output": {
+        "touchpoint": null,
+        "text": null,
+        "source_fields": [],
+        "grounded_claims": []
+      },
+      "real_or_mocked": {
+        "dispute_event": "mocked",
+        "evidence_source": "mocked",
+        "gate": "real",
+        "ai_output": "not_applicable",
+        "razorpay_call": "stubbed"
+      }
+    },
+    {
+      "case_id": "dp_batch_massfail_001",
+      "label": "Order order_massfail_001 — stopping rule triggered",
+      "status": "escalated",
+      "respond_by": "2026-08-20T10:00:00.000Z",
+      "amount": 2999,
+      "raw_evidence": {
+        "order_record": {
+          "order_id": "order_massfail_001",
+          "tracking_id": "TRACK_MASSFAIL_001",
+          "amount": 2999
+        },
+        "tracking_record": {
+          "awb_number": "",
+          "carrier": null,
+          "scan_log": [],
+          "proof_of_delivery_url": null
+        },
+        "dispute_record": {
+          "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-20T10:00:00.000Z",
+          "reason_code": "item_not_delivered"
+        },
+        "comms_snippet": null
+      },
+      "gate_trace": [
+        {
+          "rule": "delivery timing",
+          "result": "pass",
+          "reason": null
+        },
+        {
+          "rule": "tracking ID match",
+          "result": "fail",
+          "reason": "tracking ID mismatch: evidence has , order has TRACK_MASSFAIL_001"
+        },
+        {
+          "rule": "required fields",
+          "result": "fail",
+          "reason": "missing trackingId; missing deliveryTs; missing carrier; missing proofOfDeliveryUrl"
+        }
+      ],
+      "stopping_rule_triggered": "malformed input: all 4 required fields missing simultaneously",
       "ai_output": {
         "touchpoint": null,
         "text": null,

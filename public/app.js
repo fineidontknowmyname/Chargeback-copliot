@@ -31,6 +31,9 @@ function renderDataSource(isLive) {
 }
 
 function statusBadgeFor(caseItem) {
+  if (caseItem.status === "error") {
+    return { className: "badge badge-error", text: "Couldn't Process" };
+  }
   if (caseItem.status === "pass") {
     return { className: "badge badge-pass", text: "Auto-Cleared" };
   }
@@ -41,6 +44,13 @@ function statusBadgeFor(caseItem) {
 }
 
 function gateVerdictLine(caseItem) {
+  if (caseItem.status === "error") {
+    return {
+      className: "gate-verdict-line verdict-error",
+      text: "Gate: could not complete — an external call failed before a decision was reached",
+    };
+  }
+
   const failedRule = caseItem.gate_trace.find((step) => step.result === "fail");
 
   if (caseItem.stopping_rule_triggered) {
@@ -208,6 +218,13 @@ function respondByLine(caseItem) {
   return `<div class="respond-by-line">Respond by: <strong>${caseItem.respond_by}</strong>${windowNote}</div>`;
 }
 
+function errorMessageLine(caseItem) {
+  if (caseItem.status !== "error" || !caseItem.error_message) {
+    return "";
+  }
+  return `<div class="error-message-line">${caseItem.error_message}</div>`;
+}
+
 function renderFeaturedCase() {
   const caseItem = allCases[featuredIndex];
   const container = document.getElementById("featured-case");
@@ -221,6 +238,7 @@ function renderFeaturedCase() {
       <span class="${badge.className}">${badge.text}</span>
     </div>
     <div class="${verdict.className}">${verdict.text}</div>
+    ${errorMessageLine(caseItem)}
     ${respondByLine(caseItem)}
 
     <div class="section-heading">Raw evidence — as pulled from the order system, the carrier, and the dispute filing</div>
@@ -247,6 +265,9 @@ function renderSummaryStrip(batchSummary) {
     { label: "Amount auto-cleared", value: formatAmount(batchSummary.amount_auto_cleared) },
     { label: "Escalations", value: batchSummary.escalation_count },
   ];
+  if (batchSummary.error_count > 0) {
+    stats.push({ label: "Couldn't process", value: batchSummary.error_count });
+  }
 
   strip.innerHTML = stats
     .map(
