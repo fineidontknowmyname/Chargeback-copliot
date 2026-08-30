@@ -14,6 +14,7 @@
       "case_id": "case_x_001",
       "label": "X's case — delivery postdates dispute",
       "status": "escalated",
+      "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 2199,
       "raw_evidence": {
         "order_record": {
@@ -31,6 +32,7 @@
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-20T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
         "comms_snippet": "Cardholder message via bank dispute form: \"Item not received, requesting chargeback.\""
@@ -74,6 +76,7 @@
       "case_id": "case_cleanpass_001",
       "label": "Order #RJ-88421 — item not delivered dispute",
       "status": "pass",
+      "respond_by": "2026-08-23T10:00:00.000Z",
       "amount": 2450,
       "raw_evidence": {
         "order_record": {
@@ -99,6 +102,7 @@
         },
         "dispute_record": {
           "filed_at": "2026-08-18T10:00:00.000Z",
+          "respond_by": "2026-08-23T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
         "comms_snippet": "Cardholder message via bank dispute form: \"I never received this order, please refund.\""
@@ -166,6 +170,7 @@
       "case_id": "case_trackmismatch_001",
       "label": "Tracking ID mismatch",
       "status": "escalated",
+      "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 1299,
       "raw_evidence": {
         "order_record": {
@@ -184,6 +189,7 @@
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-20T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
         "comms_snippet": "Cardholder message via bank dispute form: \"Never got this, please investigate.\""
@@ -222,6 +228,7 @@
       "case_id": "case_missingfield_001",
       "label": "Missing required field — carrier",
       "status": "escalated",
+      "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 599,
       "raw_evidence": {
         "order_record": {
@@ -238,6 +245,7 @@
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-20T10:00:00.000Z",
           "reason_code": "item_not_delivered"
         },
         "comms_snippet": "Cardholder message via bank dispute form: \"Package never arrived.\""
@@ -272,6 +280,7 @@
       "case_id": "case_conflict_001",
       "label": "Stopping rule — conflicting evidence sources",
       "status": "escalated",
+      "respond_by": "2026-08-20T10:00:00.000Z",
       "amount": 4999,
       "raw_evidence": {
         "order_record": {
@@ -288,6 +297,7 @@
         },
         "dispute_record": {
           "filed_at": "2026-08-10T10:00:00.000Z",
+          "respond_by": "2026-08-20T10:00:00.000Z",
           "reason_code": "item_not_delivered",
           "reported_tracking_id": "TRACK_BANK_CLAIMS_DIFFERENT_001"
         },

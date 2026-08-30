@@ -4,7 +4,12 @@ import { ProcessDisputeResult } from "../pipeline";
 const DIVIDER = "=".repeat(64);
 
 export function formatCaseTrace(dispute: DisputePayload, result: ProcessDisputeResult): string {
-  const lines: string[] = [DIVIDER, `Dispute: ${dispute.disputeId}  (order ${dispute.orderId})`, "-".repeat(64)];
+  const lines: string[] = [
+    DIVIDER,
+    `Dispute: ${dispute.disputeId}  (order ${dispute.orderId})`,
+    `Respond by: ${dispute.respondBy}  (filed ${dispute.filedAt})`,
+    "-".repeat(64),
+  ];
 
   const gateResult = result.decision.gateResult;
   if (gateResult.pass) {

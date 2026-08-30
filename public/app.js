@@ -193,6 +193,21 @@ function renderRealOrMocked(romMap) {
   `;
 }
 
+function respondByLine(caseItem) {
+  if (!caseItem.respond_by) {
+    return "";
+  }
+  const respondByDate = new Date(caseItem.respond_by);
+  const filedAt = caseItem.raw_evidence && caseItem.raw_evidence.dispute_record
+    ? new Date(caseItem.raw_evidence.dispute_record.filed_at)
+    : null;
+  const windowNote =
+    filedAt && !isNaN(filedAt.getTime())
+      ? ` (${Math.round((respondByDate.getTime() - filedAt.getTime()) / (1000 * 60 * 60 * 24))} days from filing)`
+      : "";
+  return `<div class="respond-by-line">Respond by: <strong>${caseItem.respond_by}</strong>${windowNote}</div>`;
+}
+
 function renderFeaturedCase() {
   const caseItem = allCases[featuredIndex];
   const container = document.getElementById("featured-case");
@@ -206,6 +221,7 @@ function renderFeaturedCase() {
       <span class="${badge.className}">${badge.text}</span>
     </div>
     <div class="${verdict.className}">${verdict.text}</div>
+    ${respondByLine(caseItem)}
 
     <div class="section-heading">Raw evidence — as pulled from the order system, the carrier, and the dispute filing</div>
     ${renderRawEvidence(caseItem.raw_evidence)}

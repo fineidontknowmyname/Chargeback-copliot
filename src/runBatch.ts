@@ -16,7 +16,7 @@ export interface BatchMetrics {
   gateRuleEscalations: number;
   stoppingRuleEscalations: number;
   escalationReasons: string[];
-  errors: { disputeId: string; message: string }[];
+  errors: { disputeId: string; orderId: string; message: string }[];
 }
 
 export async function runBatch(): Promise<BatchMetrics> {
@@ -60,7 +60,7 @@ export async function runBatch(): Promise<BatchMetrics> {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error(`[batch] dispute=${dispute.disputeId} failed: ${message}`);
-      metrics.errors.push({ disputeId: dispute.disputeId, message });
+      metrics.errors.push({ disputeId: dispute.disputeId, orderId: dispute.orderId, message });
     }
   }
 
@@ -86,7 +86,7 @@ export function printBatchSummary(metrics: BatchMetrics): void {
   if (metrics.errors.length > 0) {
     console.log(`errors (excluded from the metrics above): ${metrics.errors.length}`);
     for (const error of metrics.errors) {
-      console.log(`  - ${error.disputeId}: ${error.message}`);
+      console.log(`  - ${error.disputeId} (order ${error.orderId}): ${error.message}`);
     }
   }
 }

@@ -27,6 +27,7 @@ describe("formatCaseTrace", () => {
     expect(trace).toContain("SUBMIT");
     expect(trace).toContain("The item was delivered.");
     expect(trace).toContain("status=404");
+    expect(trace).toContain(`Respond by: ${dispute.respondBy}`);
   });
 
   it("renders an exception-queue trace with gate reasons and escalation", () => {

@@ -158,10 +158,21 @@ body {
   font-size: 13px;
   padding: 9px 14px;
   border-radius: 8px;
-  margin: 14px 0 22px;
+  margin: 14px 0 10px;
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.respond-by-line {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin: 0 0 22px;
+}
+
+.respond-by-line strong {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .gate-verdict-line.verdict-pass {
