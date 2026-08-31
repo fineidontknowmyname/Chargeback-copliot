@@ -1,13 +1,13 @@
 {
-  "run_id": "real-run-1788106235694",
-  "generated_at": "2026-08-30T16:10:35.694Z",
+  "run_id": "real-run-1788201720686",
+  "generated_at": "2026-08-31T18:42:00.686Z",
   "batch_summary": {
     "cases_processed": 9,
-    "pass_count": 4,
+    "pass_count": 3,
     "fail_count": 0,
-    "escalation_count": 4,
+    "escalation_count": 5,
     "error_count": 1,
-    "amount_auto_cleared": 7796,
+    "amount_auto_cleared": 6297,
     "currency": "INR"
   },
   "cases": [
@@ -61,23 +61,12 @@
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "failure_explanation",
-        "text": "The chargeback defense was flagged because the delivery postdates the dispute. The delivery date of 2026-08-15T09:00:00.000Z is after the dispute was filed on 2026-08-10T10:00:00.000Z.",
+        "text": "The chargeback defense was flagged because the delivery postdates the dispute. The item was delivered on 2026-08-15 at 09:00:00Z, but the dispute was filed earlier, on 2026-08-10 at 10:00:00Z.",
         "source_fields": [
           "deliveryTs",
           "filedAt"
         ],
-        "grounded_claims": [
-          {
-            "claim": "2026-08-15T09:00:00.000Z",
-            "field": "deliveryTs",
-            "value": "2026-08-15T09:00:00.000Z"
-          },
-          {
-            "claim": "2026-08-10T10:00:00.000Z",
-            "field": "filedAt",
-            "value": "2026-08-10T10:00:00.000Z"
-          }
-        ]
+        "grounded_claims": []
       },
       "real_or_mocked": {
         "dispute_event": "mocked",
@@ -89,8 +78,8 @@
     },
     {
       "case_id": "dp_batch_clean_001",
-      "label": "Order order_stub_001 — auto-cleared",
-      "status": "pass",
+      "label": "Order order_stub_001 — stopping rule triggered",
+      "status": "escalated",
       "respond_by": "2026-08-30T10:00:00.000Z",
       "amount": 1499,
       "raw_evidence": {
@@ -134,10 +123,10 @@
           "reason": null
         }
       ],
-      "stopping_rule_triggered": null,
+      "stopping_rule_triggered": "AI narrative failed claim-vs-fields check, not submitted",
       "ai_output": {
         "touchpoint": "narrative",
-        "text": "The \"item not delivered\" dispute for Order ID order_stub_001 is invalid. Our records confirm delivery occurred on 2026-08-15T09:00:00.000Z, prior to the dispute being filed. Proof of delivery is available via stub-carrier using tracking ID TRACK_STUB_001, and can be accessed at https://example.invalid/pod/stub.pdf.",
+        "text": "The disputed item was delivered prior to the chargeback being filed, as evidenced by tracking ID TRACK_STUB_001 with stub-carrier. Delivery occurred on 2026-08-15T09:00:00.000Z. Proof of delivery is available at https://example.invalid/pod/stub.pdf.",
         "source_fields": [
           "orderId",
           "trackingId",
@@ -146,11 +135,6 @@
           "proofOfDeliveryUrl"
         ],
         "grounded_claims": [
-          {
-            "claim": "order_stub_001",
-            "field": "orderId",
-            "value": "order_stub_001"
-          },
           {
             "claim": "TRACK_STUB_001",
             "field": "trackingId",
@@ -178,7 +162,7 @@
         "evidence_source": "mocked",
         "gate": "real",
         "ai_output": "real",
-        "razorpay_call": "real"
+        "razorpay_call": "stubbed"
       }
     },
     {
@@ -231,7 +215,7 @@
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "narrative",
-        "text": "The item for order_clean_002 was delivered on 2026-08-02T09:00:00.000Z, prior to the dispute filing. Proof of delivery is available via delhivery tracking ID TRACK_CLEAN_002 and at https://example.invalid/pod/clean002.pdf. This confirms the successful delivery of the ordered item.",
+        "text": "Regarding order_clean_002, the item was delivered by delhivery with tracking ID TRACK_CLEAN_002 on 2026-08-02T09:00:00.000Z, prior to the dispute being filed. Proof of delivery is available at https://example.invalid/pod/clean002.pdf.",
         "source_fields": [
           "orderId",
           "trackingId",
@@ -325,7 +309,7 @@
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "narrative",
-        "text": "The item for Order ID order_clean_003 was delivered on 2026-08-03T09:00:00.000Z, prior to the dispute being filed. Proof of delivery is available via ekart tracking ID TRACK_CLEAN_003 and can be viewed at https://example.invalid/pod/clean003.pdf. This confirms the successful fulfillment of the order.",
+        "text": "The item for order_clean_003 was delivered on 2026-08-03T09:00:00.000Z, prior to the dispute being filed. Proof of delivery can be found at https://example.invalid/pod/clean003.pdf, verifiable through ekart tracking ID TRACK_CLEAN_003.",
         "source_fields": [
           "orderId",
           "trackingId",
@@ -419,7 +403,7 @@
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "narrative",
-        "text": "The item for order_clean_004 was delivered on 2026-08-04T09:00:00.000Z, prior to the dispute being filed. Proof of delivery is available via bluedart tracking ID TRACK_CLEAN_004 at https://example.invalid/pod/clean004.pdf. This clearly demonstrates the item was received by the customer.",
+        "text": "The item for order_clean_004 was delivered via bluedart on 2026-08-04T09:00:00.000Z, prior to this dispute. Proof of delivery and tracking information (TRACK_CLEAN_004) are provided to confirm successful delivery.",
         "source_fields": [
           "orderId",
           "trackingId",
@@ -447,11 +431,6 @@
             "claim": "2026-08-04T09:00:00.000Z",
             "field": "deliveryTs",
             "value": "2026-08-04T09:00:00.000Z"
-          },
-          {
-            "claim": "https://example.invalid/pod/clean004.pdf",
-            "field": "proofOfDeliveryUrl",
-            "value": "https://example.invalid/pod/clean004.pdf"
           }
         ]
       },
@@ -513,7 +492,7 @@
       "stopping_rule_triggered": null,
       "ai_output": {
         "touchpoint": "failure_explanation",
-        "text": "The chargeback defense was routed to an exception queue due to a **tracking ID mismatch**. The evidence provided shows tracking ID \"TRACK_WRONG_SCAN_001,\" while the order record lists \"TRACK_MISMATCH_001.\"",
+        "text": "The chargeback defense was routed to an exception queue due to a tracking ID mismatch. The evidence provided has tracking ID TRACK_WRONG_SCAN_001, but the order record shows TRACK_MISMATCH_001.",
         "source_fields": [
           "evidenceTrackingId",
           "orderTrackingId"
